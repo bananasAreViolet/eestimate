@@ -22,7 +22,7 @@ const EestimateEngine = (function () {
      CONFIG — everything adjustable lives here (and in engine/eestimate.config.json)
      -------------------------------------------------------------- */
   const DEFAULTS = {
-    parties: ['Reform', 'EKRE', 'Centre', 'E200', 'SDE', 'Isamaa', 'VL', 'Koos', 'PP', 'Greens', 'ERK', 'Free'],
+    parties: ['Reform', 'EKRE', 'Centre', 'E200', 'SDE', 'Isamaa', 'VL', 'Koos', 'PP', 'Greens', 'EERK', 'Free'],
 
     // Start of the series = the 2023 election, which acts as a full-strength
     // "poll" on day 0 (weight 1). Values in percent.
