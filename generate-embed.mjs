@@ -20,7 +20,7 @@ const TITLE_FONT_FAMILY = "VCR OSD Mono";
 const PARTY_COLOURS = {
   Reform: "#f4dd52", EKRE: "#8e7b6d", Centre: "#58a367", E200: "#6c5db7",
   SDE: "#d34564", Isamaa: "#6396e8", VL: "#b064a5", Koos: "#55c0c9",
-  PP: "#e88743", Greens: "#98C62B", ERK: "#d7c262", Free: "#b6d3dd",
+  PP: "#e88743", Greens: "#98C62B", EERK: "#d7c262", Free: "#b6d3dd",
   "EÜRP": "#b5651d", Coalition: "#044999", "Res Publica": "#ff7750",
   "Ind.": "#8a8d91"
 };
