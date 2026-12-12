@@ -315,7 +315,7 @@ body.dark .mix-btn.on{background:#9a9a9a}
 <span class="threshold" style="left:67.327%"></span><span class="threshold-label" style="left:67.327%"><strong>68</strong><span data-i18n="thSupermajority">Supermajority line</span></span>
 <span class="threshold" style="left:80.198%"></span><span class="threshold-label" style="left:80.198%"><strong>81</strong><span data-i18n="thConstitution">Constitution amending line</span></span>
 </div>
-<div class="party-selector" id="partySelector" style="margin-top:44px"></div><div class="coalition-summary" id="coalitionSummary">Select parties using the boxes.<br>Reform currently rules out Centre and EKRE. SDE rules out EKRE.</div>
+<div class="party-selector" id="partySelector" style="margin-top:44px"></div><div class="coalition-summary" id="coalitionSummary">Select parties using the boxes.<br>Isamaa currently rules out Reform. Reform rules out Centre and EKRE. SDE rules out EKRE.</div>
 <img class="corner-logo" src="https://bananasareviolet.github.io/eestimate/eestimate.png" alt="Eestimate logo">
 </div></section>
 
@@ -693,9 +693,9 @@ function applyStaticTranslations(){
 
 function coalitionSelectPrompt(){
  if(currentLang==="et"){
-  return `Vali erakonnad kastikeste abil.<br>${partyLabel("Reform")} välistab hetkel koalitsiooni tegemist Keskerakonna või EKREga. ${partyLabel("SDE")} välistab EKREt.`;
+  return `Vali erakonnad kastikeste abil.<br>${partyLabel("Isamaa")} välistab hetkel koalitsiooni tegemist Reformierakonnaga. Reformierakond välistab Keskerakonda ja EKREt. ${partyLabel("SDE")} välistab EKREt.`;
  }
- return `Select parties using the boxes.<br>Reform currently rules out Centre and EKRE. SDE rules out EKRE.`;
+ return `Select parties using the boxes.<br>Isamaa currently rules out Reform. Reform rules out Centre and EKRE. SDE rules out EKRE.`;
 }
 
 
