@@ -10,13 +10,13 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://bananasareviolet.github.io/eestimate/">
   <meta property="og:title" content="Eestimate, a Riigikogu polling tracker">
-  <meta property="og:description" content="Eestimate is an Estonian party preference polling tracker and aggregator. Centre is leading SDE by 5.9 points. There are 84 days or fewer until the next Riigikogu election.">
+  <meta property="og:description" content="Eestimate is an Estonian party preference polling tracker and aggregator. Centre is leading SDE by 5.9 points. There are 86 days or fewer until the next Riigikogu election.">
   <meta property="og:image" content="https://bananasareviolet.github.io/eestimate/eestimate-embed.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Eestimate, a Riigikogu polling tracker">
-  <meta name="twitter:description" content="Eestimate is an Estonian party preference polling tracker and aggregator. Centre is leading SDE by 5.9 points. There are 84 days or fewer until the next Riigikogu election.">
+  <meta name="twitter:description" content="Eestimate is an Estonian party preference polling tracker and aggregator. Centre is leading SDE by 5.9 points. There are 86 days or fewer until the next Riigikogu election.">
   <meta name="twitter:image" content="https://bananasareviolet.github.io/eestimate/eestimate-embed.png">
   <!-- EESTIMATE_OG_END -->
 
@@ -1044,8 +1044,8 @@ function computeAverage(infl,he){
   return (1-infl)*f+infl*n;
  }));
  const avg=full.map((row,t)=>row.map((v,j)=>{
-  const ps=c.partyStart[parties[j]];
-  return ps===null||(ps&&d.dates[t]<ps)?null:Math.round(Number((v*1e4).toPrecision(15)))/1e4;
+  const ps=c.partyStart[parties[j]],pe=c.partyEnd&&c.partyEnd[parties[j]];
+  return ps===null||(ps&&d.dates[t]<ps)||(pe&&d.dates[t]>pe)?null:Math.round(Number((v*1e4).toPrecision(15)))/1e4;
  }));
  return {avg,full};
 }
@@ -1277,7 +1277,7 @@ function smoothedDatasetData(rows,key){
 function renderLineChart(){
  const ctx=$("lineChart").getContext("2d");if(lineChart)lineChart.destroy();
  const labels=latestRows.map(r=>dtext(r.date));
- const datasets=latestPoll.map(p=>{const has=latestRows.some(r=>r[p.key]!==null&&r[p.key]!==undefined);if(!has)return null;const series=smoothedDatasetData(latestRows,p.key);return{label:partyLabel(p.name),data:series.smoothed,_rawData:series.raw,borderColor:p.colour,backgroundColor:p.colour,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:0,spanGaps:true}}).filter(Boolean);
+ const datasets=averagesData.parties.map(name=>latestPoll.find(p=>p.name===name)||{key:name,name,colour:PARTY_COLOURS[name]||"#777"}).map(p=>{const has=latestRows.some(r=>r[p.key]!==null&&r[p.key]!==undefined);if(!has)return null;const series=smoothedDatasetData(latestRows,p.key);return{label:partyLabel(p.name),data:series.smoothed,_rawData:series.raw,borderColor:p.colour,backgroundColor:p.colour,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:0,spanGaps:true}}).filter(Boolean);
  const markers=latestRows.length?EVENT_MARKERS.map(m=>{let idx=0,diff=Infinity;latestRows.forEach((r,i)=>{const d=Math.abs(r.date.getTime()-m.date);if(d<diff){diff=d;idx=i}});return{idx,label:eventLabel(m.label)}}):[];
  const th=chartTheme();
  lineChart=new Chart(ctx,{
