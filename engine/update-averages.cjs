@@ -118,7 +118,7 @@ async function main() {
   if (!polls.length) throw new Error('No poll rows found in the polls tab.');
 
   const options = {};
-  ['parties', 'strength', 'aliases', 'governments', 'partyStart', 'cellRule', 'startDate', 'election', 'minPollsForBias']
+  ['parties', 'strength', 'aliases', 'governments', 'partyStart', 'partyEnd', 'cellRule', 'startDate', 'election', 'minPollsForBias']
     .forEach(k => { if (cfg[k] !== undefined) options[k] = cfg[k]; });
   options.frozen = frozen;
   const res = Engine.run(polls, options);
