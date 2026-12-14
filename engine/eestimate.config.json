@@ -89,5 +89,8 @@
  "partyStart": {
   "Free": "2024-08-24"
  },
+ "partyEnd": { 
+  "E200": "2026-12-06" 
+ },
  "cellRule": "strict"
 }
