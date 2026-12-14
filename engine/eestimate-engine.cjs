@@ -85,7 +85,8 @@ const EestimateEngine = (function () {
     // the page's LOESS then ignores those days. By default a column starts on the date of the first
     // poll that reports the party above 0. Override per party to pin a start date
     // (Free starts on 24 Aug 2024, a day before the first poll above 0).
-    partyStart: { Free: '2024-08-24' }
+    partyStart: { Free: '2024-08-24' },
+    partyEnd: {}
   };
 
   /* --------------------------------------------------------------
@@ -343,8 +344,9 @@ const EestimateEngine = (function () {
       const first = polls.find(q => q.v[parties.indexOf(p)] > 0);
       return first ? first.ms : Infinity;
     });
+    const endMs = parties.map(p => (cfg.partyEnd[p] ? parseISO(cfg.partyEnd[p]) : Infinity));
     const od = cfg.outputDecimals;
-    const finalAvg = days.map((d, t) => ({ date: toISO(d), values: adjusted[t].map((v, j) => (v === null || d < startMs[j] ? null : roundTo(v, od))) }));
+    const finalAvg = days.map((d, t) => ({ date: toISO(d), values: adjusted[t].map((v, j) => (v === null || d < startMs[j] || d > endMs[j] ? null : roundTo(v, od))) }));
     const leaveOneOut = {};
     for (const name of pollsters) leaveOneOut[name] = days.map((d, t) => ({ date: toISO(d), values: loo[name][t] }));
 
@@ -387,7 +389,8 @@ const EestimateEngine = (function () {
       }
     }
     const partyStartISO = Object.fromEntries(parties.map((p, j) => [p, startMs[j] === Infinity ? null : toISO(startMs[j])]));
-    return { cfg, parties, pollsters, partyStartISO, periods: periods.map(p => ({ key: p.key, start: toISO(p.start), end: toISO(p.endExclusive - DAY) })),
+    const partyEndISO = Object.fromEntries(parties.map((p, j) => [p, endMs[j] === Infinity ? null : toISO(endMs[j])]));
+    return { cfg, parties, pollsters, partyStartISO, partyEndISO, periods: periods.map(p => ({ key: p.key, start: toISO(p.start), end: toISO(p.endExclusive - DAY) })),
              days: days.map(toISO), polls, plain, finalAvg, leaveOneOut, govtLines, cabinets, markers, biasRecords, houseStats,
              table, rawCells, effects, unknownPollsters };
   }
@@ -457,6 +460,7 @@ const EestimateEngine = (function () {
       calc: {
         election: cfg.election,
         partyStart: res.partyStartISO,
+        partyEnd: res.partyEndISO,
         effects: Object.fromEntries(Object.entries(res.effects).map(([k, byPollster]) => [k, Object.fromEntries(Object.entries(byPollster).map(([n, arr]) => [n, Object.fromEntries(res.parties.map((q, j) => [q, arr[j] === null ? null : roundTo(arr[j], 6)]))]))]))
       }
     };
