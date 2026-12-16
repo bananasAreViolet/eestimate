@@ -172,6 +172,8 @@ body.dark .ro-note.soft{color:#fbbf24}
 .prec-note{margin:6px 0}
 .prec-warn{margin:6px 0;padding:4px 8px;border-left:3px solid #d32f2f;background:#f6dddd;color:#b00000;font-size:12px;font-weight:700}
 body.dark .prec-warn{background:rgba(211,47,47,.3);color:#ff7b7b}
+.prec-warn.soft{border-left-color:#d99a00;background:#fbefc9;color:#8a5a00}
+body.dark .prec-warn.soft{background:rgba(245,158,11,.25);color:#fbbf24}
 .prec-inset{background:var(--surface);border:2px inset var(--inset-border);padding:10px 12px 8px}
 .pt-lane{position:relative;margin:0 4px}
 .pt-grid{position:absolute;width:0;border-left:1px solid rgba(128,128,128,.28);z-index:0}
@@ -524,6 +526,9 @@ const UI_STRINGS = {
   precIntro:"Past cabinets in which at least two of the selected parties governed together.",
   precNoteCoalition:"This coalition has been done before, but is ruled out at present.",
   precNotePair:(a,b)=>`${a} and ${b} have governed together before, but this is ruled out at present.`,
+  precNoteCoalitionSoft:(who,n)=>`This coalition has been done before, but ${who} ${n===1?"is":"are"} currently leaning against cooperation.`,
+  precNotePairSoft:(a,b,who,n)=>`${a} and ${b} have governed together before, but ${who} ${n===1?"is":"are"} currently leaning against cooperation.`,
+  precNoteAlso:(who,n)=>`${who} ${n===1?"is":"are"} also currently leaning against cooperation.`,
   precTip:(pm,parties,yrs)=>`${pm} led a coalition consisting of ${parties} in ${yrs}`,
   listAnd:"and",
   roParty:"Party",
@@ -638,6 +643,9 @@ const UI_STRINGS = {
   precIntro:"Varasemad valitsused, kus vähemalt kaks valitud erakonda olid koos võimul.",
   precNoteCoalition:"Selline koalitsioon on varem eksisteerinud, kuid praegu on see välistatud.",
   precNotePair:(a,b)=>`${a} ja ${b} on varem koos valitsenud, kuid praegu on see välistatud.`,
+  precNoteCoalitionSoft:(who)=>`Selline koalitsioon on varem eksisteerinud, kuid ${who} on praegu koostööle pigem vastu.`,
+  precNotePairSoft:(a,b,who)=>`${a} ja ${b} on varem koos valitsenud, kuid ${who} on praegu koostööle pigem vastu.`,
+  precNoteAlso:(who)=>`${who} on praegu samuti koostööle pigem vastu.`,
   precTip:(pm,parties,yrs)=>`${pm} juhtis koalitsiooni, kus oli ${parties} aastatel ${yrs}`,
   listAnd:"ja",
   roParty:"Erakond",
@@ -1891,16 +1899,36 @@ function precedentMatches(sel){
 }
 
 function precedentNotes(sel,matches){
- const firm=RULEOUTS.filter(r=>r.kind==="firm"&&sel.includes(r.by)&&sel.includes(r.target));
- if(!firm.length)return [];
- if(matches.some(m=>sel.every(k=>m.parties.includes(k))))return [t("precNoteCoalition")];
- const seen=new Set(),out=[];
- firm.forEach(r=>{
-  const key=[r.by,r.target].sort().join("|");
-  if(seen.has(key))return;
-  seen.add(key);
-  if(COALITION_HISTORY.some(c=>c.parties.includes(r.by)&&c.parties.includes(r.target)))out.push(t("precNotePair")(partyLabel(r.by),partyLabel(r.target)));
- });
+ const inSel=kind=>RULEOUTS.filter(r=>r.kind===kind&&sel.includes(r.by)&&sel.includes(r.target));
+ const whole=matches.some(m=>sel.every(k=>m.parties.includes(k)));
+ const together=(a,b)=>COALITION_HISTORY.some(c=>c.parties.includes(a)&&c.parties.includes(b));
+ const pairKey=r=>[r.by,r.target].sort().join("|");
+ const out=[],firmPairs=new Set();
+ const firm=inSel("firm");
+ if(firm.length){
+  if(whole)out.push({kind:"firm",text:t("precNoteCoalition")});
+  else{
+   firm.forEach(r=>{
+    if(firmPairs.has(pairKey(r)))return;
+    if(together(r.by,r.target)){firmPairs.add(pairKey(r));out.push({kind:"firm",text:t("precNotePair")(partyLabel(r.by),partyLabel(r.target))})}
+   });
+  }
+ }
+ const soft=inSel("soft");
+ if(soft.length){
+  const names=rs=>{const by=[...new Set(rs.map(r=>r.by))];return {who:listJoin(by.map(partyLabel)),n:by.length}};
+  if(whole){
+   const {who,n}=names(soft);
+   out.push({kind:"soft",text:firm.length?t("precNoteAlso")(who,n):t("precNoteCoalitionSoft")(who,n)});
+  }else{
+   const groups=new Map();
+   soft.forEach(r=>{if(together(r.by,r.target)){const k=pairKey(r);groups.set(k,(groups.get(k)||[]).concat(r))}});
+   groups.forEach((rs,k)=>{
+    const {who,n}=names(rs);
+    out.push({kind:"soft",text:firmPairs.has(k)?t("precNoteAlso")(who,n):t("precNotePairSoft")(partyLabel(rs[0].by),partyLabel(rs[0].target),who,n)});
+   });
+  }
+ }
  return out;
 }
 
@@ -1908,7 +1936,7 @@ function renderPrecedent(){
  const host=$("precedent");if(!host)return;
  const sel=selectedPartyKeys(),matches=precedentMatches(sel);
  if(!matches.length){host.style.display="none";host.innerHTML="";ptState=null;return}
- const notes=precedentNotes(sel,matches).map(n=>`<p class="prec-warn">${esc(n)}</p>`).join("");
+ const notes=precedentNotes(sel,matches).map(n=>`<p class="prec-warn${n.kind==="soft"?" soft":""}">${esc(n.text)}</p>`).join("");
  host.style.display="";
  host.innerHTML=`<div class="titlebar"><span>${esc(t("titlePrecedent"))}</span></div><div class="window-body"><p class="header-note prec-note">${esc(t("precIntro"))}</p>${notes}<div class="prec-inset"><div class="pt-lane" id="ptLane"></div></div></div>`;
  ptState={matches,sel};
