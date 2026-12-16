@@ -1783,6 +1783,7 @@ function renderCoalitionSummary(){
 }
 const RULEOUT_SOURCES={
  delfi:{outlet:"Delfi",url:"https://www.delfi.ee/artikkel/120631956/kolm-parteid-ei-soovi-reformierakonda-enam-valitsuses-naha"},
+ ekre:{outlet:"Facebook",url:"https://www.facebook.com/eestiesikonservatiiv/posts/pfbid02aSFux6v3xhRDszsX5aJxA5qdAQ6KatCphojGW2cAVjUr5XFgFeHVfHcakE52b5Wtl"},
  errIsamaa:{outlet:"ERR",url:"https://news.err.ee/1610224009/isamaa-leader-rules-out-cooperation-with-the-reform-party-after-2027-election",urlEt:"https://www.err.ee/1610223910/reinsalu-valistas-valitsuskoostoo-reformierakonnaga"},
  errReformCentre:{outlet:"ERR",url:"https://news.err.ee/1609752650/prime-minister-apologises-to-reform-party-voters-for-tallinn-coalition-crisis",urlEt:"https://www.err.ee/1609752636/michal-vabandas-reformierakonna-valijate-ees"},
  errCentre:{outlet:"ERR",url:"https://news.err.ee/1610224621/center-party-head-our-voters-do-not-want-to-see-the-reform-party-in-the-next-government",urlEt:"https://www.err.ee/1610224315/kolvart-meie-valija-ei-soovi-naha-reformierakonda-jargmises-valitsuses"},
@@ -1792,8 +1793,8 @@ const sourceUrl=s=>currentLang==="et"&&s.urlEt?s.urlEt:s.url;
 const RULEOUTS=[
  {by:"Reform",target:"EKRE",kind:"firm",src:"delfi"},
  {by:"Reform",target:"Centre",kind:"firm",src:"errReformCentre"},
- {by:"EKRE",target:"Reform",kind:"firm",src:"delfi"},
- {by:"EKRE",target:"SDE",kind:"firm",src:"delfi"},
+ {by:"EKRE",target:"Reform",kind:"firm",src:"ekre"},
+ {by:"EKRE",target:"SDE",kind:"firm",src:"ekre"},
  {by:"SDE",target:"EKRE",kind:"firm",src:"delfi"},
  {by:"Isamaa",target:"Reform",kind:"firm",src:"errIsamaa"},
  {by:"Centre",target:"Reform",kind:"soft",src:"errCentre"},
