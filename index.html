@@ -142,6 +142,50 @@ body.dark a {
   text-decoration: none;
 }
   
+.ro-block{margin-top:14px}
+.ro-table{width:100%;border-collapse:collapse;font-size:13px;color:var(--text)}
+.ro-table th,.ro-table td{padding:6px 8px;text-align:left;vertical-align:top;border-bottom:1px solid rgba(128,128,128,.5)}
+.ro-table th{font-weight:700}
+.ro-table th.ro-pcol{width:96px}
+.ro-table th.ro-fcol{width:32%}
+.ro-table td.ro-none{color:var(--muted)}
+.ro-cell{display:flex;gap:6px;flex-wrap:wrap}
+.ro-table .party-box{display:inline-flex;width:auto;min-width:56px;min-height:26px;margin:0;padding:3px 8px;font-size:12px;text-decoration:none;color:#fff}
+.ro-table a.party-box:hover{outline:2px solid var(--text);outline-offset:1px}
+.ro-table .party-box.soft{opacity:.65;outline:1px dashed var(--text);outline-offset:1px}
+.ro-table tr.hit-firm td{background:#f6dddd}
+.ro-table tr.hit-soft td{background:#fbefc9}
+body.dark .ro-table tr.hit-firm td{background:rgba(211,47,47,.3)}
+body.dark .ro-table tr.hit-soft td{background:rgba(245,158,11,.25)}
+.ro-table a.party-box.hit-firm{opacity:1;outline:2px solid #d32f2f;outline-offset:1px}
+.ro-table a.party-box.hit-soft{opacity:1;outline:2px dashed #d99a00;outline-offset:1px}
+.ro-quote{margin:8px 0 0;padding:4px 8px;border-left:3px solid rgba(128,128,128,.8);background:rgba(128,128,128,.12);font-size:12px;line-height:1.45;color:var(--text)}
+.ro-quote p{margin:0}
+.ro-quote footer{margin-top:3px;color:var(--muted)}
+.ro-quote a{text-decoration:underline;text-underline-offset:2px}
+.ro-note{margin:8px 0 0;font-size:12px;font-weight:700}
+.ro-note.firm{color:#b00000}
+.ro-note.soft{color:#8a5a00}
+body.dark .ro-note.firm{color:#ff7b7b}
+body.dark .ro-note.soft{color:#fbbf24}
+
+.prec-note{margin:6px 0}
+.prec-warn{margin:6px 0;padding:4px 8px;border-left:3px solid #d32f2f;background:#f6dddd;color:#b00000;font-size:12px;font-weight:700}
+body.dark .prec-warn{background:rgba(211,47,47,.3);color:#ff7b7b}
+.prec-inset{background:var(--surface);border:2px inset var(--inset-border);padding:10px 12px 8px}
+.pt-lane{position:relative;margin:0 4px}
+.pt-grid{position:absolute;width:0;border-left:1px solid rgba(128,128,128,.28);z-index:0}
+.pt-axis{position:absolute;font-size:11px;color:var(--muted);transform:translateX(-50%);z-index:0}
+.pt-bar{position:absolute;height:30px;display:flex;flex-direction:column;z-index:1}
+.pt-bar i{flex:1;display:block}
+.pt-bar i.fade{opacity:.4}
+.pt-bar.join{box-shadow:inset 1px 0 0 rgba(0,0,0,.55)}
+.pt-bar.exact{outline:2px solid var(--text);outline-offset:1px}
+.pt-label{position:absolute;white-space:nowrap;font-size:11px;line-height:14px;text-align:center;color:var(--text);background:var(--surface);padding:0 2px;z-index:2}
+.pt-label span,.pt-label small{display:block}
+.pt-label small{font-size:11px;color:var(--muted)}
+.pt-conn{position:absolute;width:0;border-left:1px solid rgba(128,128,128,.8);z-index:1}
+
 /* house effects */
 .he-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px 22px;padding:4px 4px 0}
 .he-panel{width:100%;max-width:520px;margin:0 auto}
@@ -315,7 +359,9 @@ body.dark .mix-btn.on{background:#9a9a9a}
 <span class="threshold" style="left:67.327%"></span><span class="threshold-label" style="left:67.327%"><strong>68</strong><span data-i18n="thSupermajority">Supermajority line</span></span>
 <span class="threshold" style="left:80.198%"></span><span class="threshold-label" style="left:80.198%"><strong>81</strong><span data-i18n="thConstitution">Constitution amending line</span></span>
 </div>
-<div class="party-selector" id="partySelector" style="margin-top:44px"></div><div class="coalition-summary" id="coalitionSummary">Select parties using the boxes.<br>Isamaa currently rules out Reform. Reform rules out Centre and EKRE. SDE rules out EKRE.</div>
+<div class="party-selector" id="partySelector" style="margin-top:44px"></div><div class="coalition-summary" id="coalitionSummary">Select parties using the boxes.</div>
+<div class="ro-block" id="ruleOuts"></div>
+<div class="window" id="precedent" style="display:none"></div>
 <img class="corner-logo" src="https://bananasareviolet.github.io/eestimate/eestimate.png" alt="Eestimate logo">
 </div></section>
 
@@ -473,7 +519,19 @@ const UI_STRINGS = {
   mmBarTitle:(month,val)=>`${month}: ${val} points`,
   seatSingular:"seat",
   seatPlural:"seats",
-  epGroupBuilder:"EP Group Builder"
+  epGroupBuilder:"EP Group Builder",
+  titlePrecedent:"HISTORIC PRECEDENT",
+  precIntro:"Past cabinets in which at least two of the selected parties governed together.",
+  precNoteCoalition:"This coalition has been done before, but is ruled out at present.",
+  precNotePair:(a,b)=>`${a} and ${b} have governed together before, but this is ruled out at present.`,
+  precTip:(pm,parties,yrs)=>`${pm} led a coalition consisting of ${parties} in ${yrs}`,
+  listAnd:"and",
+  roParty:"Party",
+  roFirm:"Firm rule-out",
+  roSoft:"Leaning against cooperation, not firmly ruling out",
+  roSource:o=>`Source: ${o}`,
+  roHitFirm:n=>`${n} firm rule-out${n===1?"":"s"} in your selection`,
+  roHitSoft:n=>`${n} ${n===1?"case":"cases"} of leaning against cooperation in your selection`
  },
  et:{
   langBtn:"In English",
@@ -575,7 +633,19 @@ const UI_STRINGS = {
   mmBarTitle:(month,val)=>`${month}: ${val} punkti`,
   seatSingular:"koht",
   seatPlural:"kohta",
-  epGroupBuilder:"EP Group Builder"
+  epGroupBuilder:"EP Group Builder",
+  titlePrecedent:"AJALOOLINE PRETSEDENT",
+  precIntro:"Varasemad valitsused, kus vähemalt kaks valitud erakonda olid koos võimul.",
+  precNoteCoalition:"Selline koalitsioon on varem eksisteerinud, kuid praegu on see välistatud.",
+  precNotePair:(a,b)=>`${a} ja ${b} on varem koos valitsenud, kuid praegu on see välistatud.`,
+  precTip:(pm,parties,yrs)=>`${pm} juhtis koalitsiooni, kus oli ${parties} aastatel ${yrs}`,
+  listAnd:"ja",
+  roParty:"Erakond",
+  roFirm:"Kindel välistamine",
+  roSoft:"Koostööle pigem vastu, kuid ei välista kindlalt",
+  roSource:o=>`Allikas: ${o}`,
+  roHitFirm:n=>`Sinu valikus on ${n} ${n===1?"kindel välistamine":"kindlat välistamist"}`,
+  roHitSoft:n=>`Sinu valikus on ${n} ${n===1?"juhtum":"juhtumit"}, kus ollakse koostööle pigem vastu`
  }
 };
 
@@ -672,6 +742,7 @@ function applyStaticTranslations(){
  const headerNote=document.getElementById("headerNoteText");
  const coalSummary=document.getElementById("coalitionSummary");
  if(coalSummary) coalSummary.innerHTML=coalitionSelectPrompt();
+ renderRuleOuts();
  if(headerNote){
   headerNote.innerHTML=currentLang==="et"
    ?`Eestimate on Eesti erakondade toetusküsitluste keskmiseks kokkukoondaja.
@@ -692,10 +763,7 @@ function applyStaticTranslations(){
 }
 
 function coalitionSelectPrompt(){
- if(currentLang==="et"){
-  return `Vali erakonnad kastikeste abil.<br>${partyLabel("Isamaa")} välistab hetkel koalitsiooni tegemist Reformierakonnaga. Reformierakond välistab Keskerakonda ja EKREt. ${partyLabel("SDE")} välistab EKREt.`;
- }
- return `Select parties using the boxes.<br>Isamaa currently rules out Reform. Reform rules out Centre and EKRE. SDE rules out EKRE.`;
+ return currentLang==="et" ? "Vali erakonnad kastikeste abil." : "Select parties using the boxes.";
 }
 
 
@@ -1710,8 +1778,226 @@ function renderCoalitionSummary(){
  }else{
   badge.style.background="";
  }
- $("coalitionSummary").innerHTML=names.length?`<strong>${t("chosenParties")}</strong> ${esc(names.join(", "))}`:coalitionSelectPrompt()
+ $("coalitionSummary").innerHTML=names.length?`<strong>${t("chosenParties")}</strong> ${esc(names.join(", "))}`:coalitionSelectPrompt();
+ renderRuleOuts();renderPrecedent()
 }
+const RULEOUT_SOURCES={
+ delfi:{outlet:"Delfi",url:"https://www.delfi.ee/artikkel/120631956/kolm-parteid-ei-soovi-reformierakonda-enam-valitsuses-naha"},
+ errIsamaa:{outlet:"ERR",url:"https://news.err.ee/1610224009/isamaa-leader-rules-out-cooperation-with-the-reform-party-after-2027-election",urlEt:"https://www.err.ee/1610223910/reinsalu-valistas-valitsuskoostoo-reformierakonnaga"},
+ errReformCentre:{outlet:"ERR",url:"https://news.err.ee/1609752650/prime-minister-apologises-to-reform-party-voters-for-tallinn-coalition-crisis",urlEt:"https://www.err.ee/1609752636/michal-vabandas-reformierakonna-valijate-ees"},
+ errCentre:{outlet:"ERR",url:"https://news.err.ee/1610224621/center-party-head-our-voters-do-not-want-to-see-the-reform-party-in-the-next-government",urlEt:"https://www.err.ee/1610224315/kolvart-meie-valija-ei-soovi-naha-reformierakonda-jargmises-valitsuses"},
+ errPP:{outlet:"ERR",url:"https://news.err.ee/1610222935/more-estonian-parties-roll-out-campaign-slogans-ahead-of-2027-elections",urlEt:"https://www.err.ee/1610222902/parempoolsed-lahevad-valimistele-loosungiga-ainus-moistuse-haal"}
+};
+const sourceUrl=s=>currentLang==="et"&&s.urlEt?s.urlEt:s.url;
+const RULEOUTS=[
+ {by:"Reform",target:"EKRE",kind:"firm",src:"delfi"},
+ {by:"Reform",target:"Centre",kind:"firm",src:"errReformCentre"},
+ {by:"EKRE",target:"Reform",kind:"firm",src:"delfi"},
+ {by:"EKRE",target:"SDE",kind:"firm",src:"delfi"},
+ {by:"SDE",target:"EKRE",kind:"firm",src:"delfi"},
+ {by:"Isamaa",target:"Reform",kind:"firm",src:"errIsamaa"},
+ {by:"Centre",target:"Reform",kind:"soft",src:"errCentre"},
+ {by:"PP",target:"Reform",kind:"soft",src:"errPP"},
+ {by:"PP",target:"EKRE",kind:"soft",src:"errPP"}
+];
+const RULEOUT_ROWS=["Reform","EKRE","SDE","Isamaa","Centre","PP"];
+const RULEOUT_STATEMENTS={
+ Centre:{
+  src:"errCentre",leader:"Mihhail Kõlvart",
+  role:{en:"Centre leader",et:"Keskerakonna juht"},
+  quote:{
+   en:"I am certain that Centre Party voters do not want to see the Reform Party in the next government and it is the voters who will have the opportunity to deliver their verdict as early as March. It is up to us to act on that verdict.",
+   et:"Olen kindel, et Keskerakonna valijad ei soovi Reformierakonda järgmises valitsuses näha ja just valijatel tekib juba märtsis võimalus oma hinnang ka anda. See hinnang on meile täitmiseks."
+  }
+ },
+ PP:{
+  src:"errPP",leader:"Lavly Perling",
+  reported:{
+   en:{before:"PP leader ",after:" noted that polls clearly show that a large share of the public wants the next government to exclude two parties: the Conservative People's Party of Estonia (EKRE) and the Reform Party."},
+   et:{before:"Parempoolsete juht ",after:" on märkinud, et uuringud näitavad selgelt, kuidas suur osa rahvast soovib näha järgmist valitsust ilma kahe erakonnata: EKRE ja Reformierakonnata."}
+  }
+ }
+};
+
+function selectedPartyKeys(){
+ return projection.filter(p=>selectedCoalition.has(p.key)).map(p=>p.key);
+}
+
+function statementHtml(by){
+ const st=RULEOUT_STATEMENTS[by];if(!st)return "";
+ const L=currentLang==="et"?"et":"en",s=RULEOUT_SOURCES[st.src];
+ const link=`<a href="${esc(sourceUrl(s))}" target="_blank" rel="noopener" title="${esc(t("roSource")(s.outlet))}">${esc(st.leader)}</a>`;
+ if(st.quote){
+  const [open,close]=L==="et"?["„","“"]:["“","”"];
+  return `<blockquote class="ro-quote"><p>${open}${esc(st.quote[L])}${close}</p><footer>- ${link}, ${esc(st.role[L])}</footer></blockquote>`;
+ }
+ const r=st.reported[L];
+ return `<p class="ro-quote">${esc(r.before)}${link}${esc(r.after)}</p>`;
+}
+
+function renderRuleOuts(){
+ const host=$("ruleOuts");if(!host)return;
+ const sel=new Set(selectedPartyKeys());
+ const hit=r=>sel.has(r.by)&&sel.has(r.target);
+ let nFirm=0,nSoft=0;
+ const cell=(mine,kind)=>{
+  const rs=mine.filter(r=>r.kind===kind);
+  if(!rs.length)return `<td class="ro-none">–</td>`;
+  return `<td><div class="ro-cell">`+rs.map(r=>{
+   const s=RULEOUT_SOURCES[r.src],h=hit(r),label=t("roSource")(s.outlet);
+   if(h){if(kind==="firm")nFirm++;else nSoft++}
+   const cls="party-box"+(kind==="soft"?" soft":"")+(h?` hit-${kind}`:"");
+   return `<a class="${cls}" style="background:${esc(PARTY_COLOURS[r.target]||"#777")}" href="${esc(sourceUrl(s))}" target="_blank" rel="noopener" title="${esc(label)}" aria-label="${esc(partyLabel(r.target)+" – "+label)}">${esc(partyLabel(r.target))}</a>`;
+  }).join("")+`</div>`+(kind==="soft"?statementHtml(mine[0].by):"")+`</td>`;
+ };
+ const rowHtml=by=>{
+  const mine=RULEOUTS.filter(r=>r.by===by);
+  if(!mine.length)return "";
+  const firm=cell(mine,"firm"),soft=cell(mine,"soft");
+  const rowCls=mine.some(r=>hit(r)&&r.kind==="firm")?"hit-firm":mine.some(r=>hit(r)&&r.kind==="soft")?"hit-soft":"";
+  return `<tr class="${rowCls}"><td><span class="party-box" style="background:${esc(PARTY_COLOURS[by]||"#777")}">${esc(partyLabel(by))}</span></td>${firm}${soft}</tr>`;
+ };
+ const rows=RULEOUT_ROWS.map(rowHtml).join("");
+ const notes=(nFirm?`<p class="ro-note firm">${esc(t("roHitFirm")(nFirm))}</p>`:"")+(nSoft?`<p class="ro-note soft">${esc(t("roHitSoft")(nSoft))}</p>`:"");
+ host.innerHTML=`<div class="poll-table-wrap"><table class="ro-table"><thead><tr><th class="ro-pcol">${esc(t("roParty"))}</th><th class="ro-fcol">${esc(t("roFirm"))}</th><th>${esc(t("roSoft"))}</th></tr></thead><tbody>${rows}</tbody></table></div>${notes}`;
+}
+
+const COALITION_HISTORY=[
+ {from:"1999-03-25",to:"2002-01-28",yrs:"1999–2002",pm:"Laar",parties:["Reform","Isamaa","SDE"]},
+ {from:"2002-01-28",to:"2003-04-10",yrs:"2002–2003",pm:"Siim Kallas",parties:["Reform","Centre"]},
+ {from:"2005-04-13",to:"2007-04-05",yrs:"2005–2007",pm:"Ansip",parties:["Reform","Centre","ERL"]},
+ {from:"2007-04-05",to:"2009-05-21",yrs:"2007–2009",pm:"Ansip",parties:["Reform","Isamaa","SDE"]},
+ {from:"2009-05-21",to:"2014-03-26",yrs:"2009–2014",pm:"Ansip",parties:["Reform","Isamaa"]},
+ {from:"2014-03-26",to:"2015-04-09",yrs:"2014–2015",pm:"Rõivas",parties:["Reform","SDE"]},
+ {from:"2015-04-09",to:"2016-11-23",yrs:"2015–2016",pm:"Rõivas",parties:["Reform","Isamaa","SDE"]},
+ {from:"2016-11-23",to:"2019-04-29",yrs:"2016–2019",pm:"Ratas",parties:["Centre","Isamaa","SDE"]},
+ {from:"2019-04-29",to:"2021-01-26",yrs:"2019–2021",pm:"Ratas",parties:["Centre","Isamaa","EKRE"]},
+ {from:"2021-01-26",to:"2022-06-03",yrs:"2021–2022",pm:"Kaja Kallas",parties:["Reform","Centre"]},
+ {from:"2022-07-18",to:"2023-04-17",yrs:"2022–2023",pm:"Kaja Kallas",parties:["Reform","Isamaa","SDE"]},
+ {from:"2023-04-17",to:"2024-07-23",yrs:"2023–2024",pm:"Kaja Kallas",parties:["Reform","E200","SDE"]},
+ {from:"2024-07-23",to:"2025-03-10",yrs:"2024–2025",pm:"Michal",parties:["Reform","E200","SDE"]}
+];
+const PT_START=Date.UTC(1999,0,1);
+let ptState=null,ptResizeTimer=null;
+
+const listJoin=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" "+t("listAnd")+" "+a[a.length-1];
+
+function precedentMatches(sel){
+ if(sel.length<2)return [];
+ return COALITION_HISTORY
+  .filter(c=>sel.filter(k=>c.parties.includes(k)).length>=2)
+  .map(c=>({...c,exact:c.parties.length===sel.length&&sel.every(k=>c.parties.includes(k))}));
+}
+
+function precedentNotes(sel,matches){
+ const firm=RULEOUTS.filter(r=>r.kind==="firm"&&sel.includes(r.by)&&sel.includes(r.target));
+ if(!firm.length)return [];
+ if(matches.some(m=>sel.every(k=>m.parties.includes(k))))return [t("precNoteCoalition")];
+ const seen=new Set(),out=[];
+ firm.forEach(r=>{
+  const key=[r.by,r.target].sort().join("|");
+  if(seen.has(key))return;
+  seen.add(key);
+  if(COALITION_HISTORY.some(c=>c.parties.includes(r.by)&&c.parties.includes(r.target)))out.push(t("precNotePair")(partyLabel(r.by),partyLabel(r.target)));
+ });
+ return out;
+}
+
+function renderPrecedent(){
+ const host=$("precedent");if(!host)return;
+ const sel=selectedPartyKeys(),matches=precedentMatches(sel);
+ if(!matches.length){host.style.display="none";host.innerHTML="";ptState=null;return}
+ const notes=precedentNotes(sel,matches).map(n=>`<p class="prec-warn">${esc(n)}</p>`).join("");
+ host.style.display="";
+ host.innerHTML=`<div class="titlebar"><span>${esc(t("titlePrecedent"))}</span></div><div class="window-body"><p class="header-note prec-note">${esc(t("precIntro"))}</p>${notes}<div class="prec-inset"><div class="pt-lane" id="ptLane"></div></div></div>`;
+ ptState={matches,sel};
+ layoutPrecedent();
+}
+
+function layoutPrecedent(){
+ const lane=$("ptLane");if(!lane||!ptState)return;
+ const {matches,sel}=ptState;
+ const yearNow=new Date().getUTCFullYear(),end=Date.UTC(yearNow+1,0,1),span=end-PT_START;
+ const pct=iso=>(isoToUtc(iso).getTime()-PT_START)/span*100;
+ lane.innerHTML="";lane.style.height="";
+ const W=lane.clientWidth;if(!W)return;
+ const BAR_H=30,GAP=5,PAD=8;
+ const chron=matches.slice().sort((a,b)=>a.from<b.from?-1:1);
+ const items=chron.map((m,k)=>{
+  const l=pct(m.from),w=Math.max(0.4,pct(m.to)-l);
+  const bar=document.createElement("div");
+  bar.className="pt-bar"+(m.exact?" exact":"")+(k>0&&chron[k-1].to===m.from?" join":"");
+  bar.style.left=l+"%";bar.style.width=w+"%";
+  const extra=m.parties.filter(p=>!sel.includes(p));
+  sel.filter(p=>m.parties.includes(p)).concat(extra).forEach(p=>{
+   const i=document.createElement("i");
+   i.style.background=PARTY_COLOURS[p]||"#8a8d91";
+   if(!sel.includes(p))i.className="fade";
+   bar.appendChild(i);
+  });
+  const tip=t("precTip")(m.pm,listJoin(m.parties.map(partyLabel)),m.yrs);
+  bar.title=tip;
+  const lab=document.createElement("div");lab.className="pt-label";lab.title=tip;
+  lab.innerHTML=`<span>${esc(m.yrs)}</span><span>${esc(m.pm)}</span>`+(extra.length?`<small>+ ${esc(extra.map(partyLabel).join(", "))}</small>`:"");
+  lane.append(bar,lab);
+  return {bar,lab,cx:(l+w/2)/100*W};
+ });
+ items.forEach(it=>{it.w=it.lab.offsetWidth;it.h=it.lab.offsetHeight;it.base=Math.max(0,Math.min(W-it.w,it.cx-it.w/2))});
+ const laneH=Math.max(...items.map(it=>it.h))+2;
+ const slots=[];
+ for(let i=0;i<8;i++){slots.push({side:"top",i});slots.push({side:"bot",i})}
+ const placed=[];
+ const fits=(it,s,left)=>{
+  for(const o of placed){
+   if(o.slot===s&&left<o.left+o.w+PAD&&left+it.w+PAD>o.left)return false;
+   if(o.slot.side!==s.side)continue;
+   if(o.slot.i>s.i&&o.cx>left-4&&o.cx<left+it.w+4)return false;
+   if(o.slot.i<s.i&&it.cx>o.left-4&&it.cx<o.left+o.w+4)return false;
+  }
+  return true;
+ };
+ const tryLefts=(it,s)=>{
+  const c=[it.base];
+  placed.forEach(o=>{if(o.slot===s){c.push(o.left+o.w+PAD);c.push(o.left-PAD-it.w)}});
+  return c.map(l=>Math.max(0,Math.min(W-it.w,l)))
+   .filter(l=>it.cx>=l+4&&it.cx<=l+it.w-4)
+   .sort((a,b)=>Math.abs(a-it.base)-Math.abs(b-it.base));
+ };
+ items.forEach(it=>{
+  for(const s of slots){
+   const l=tryLefts(it,s).find(x=>fits(it,s,x));
+   if(l!==undefined){it.slot=s;it.left=l;break}
+  }
+  if(!it.slot){it.slot=slots[slots.length-1];it.left=it.base}
+  placed.push(it);
+ });
+ const used=side=>Math.max(-1,...items.filter(it=>it.slot.side===side).map(it=>it.slot.i))+1;
+ const nTop=used("top"),nBot=used("bot");
+ const barTop=nTop*laneH+(nTop?GAP:0);
+ const botStart=barTop+BAR_H+GAP;
+ const axisY=botStart+nBot*laneH;
+ lane.style.height=(axisY+18)+"px";
+ for(let y=2000;y<=yearNow;y+=5){
+  const x=(Date.UTC(y,0,1)-PT_START)/span*100;
+  const g=document.createElement("div");g.className="pt-grid";g.style.left=x+"%";g.style.top="0";g.style.height=axisY+"px";
+  const a=document.createElement("div");a.className="pt-axis";a.style.left=x+"%";a.style.top=(axisY+2)+"px";a.textContent=String(y);
+  lane.append(g,a);
+ }
+ items.forEach(it=>{
+  it.bar.style.top=barTop+"px";
+  const s=it.slot;
+  const y=s.side==="top"?barTop-GAP-s.i*laneH-it.h:botStart+s.i*laneH;
+  it.lab.style.left=it.left+"px";it.lab.style.top=y+"px";
+  if(s.i>0){
+   const c=document.createElement("div");c.className="pt-conn";c.style.left=it.cx+"px";
+   if(s.side==="top"){c.style.top=(y+it.h)+"px";c.style.height=(barTop-(y+it.h))+"px"}
+   else{c.style.top=(barTop+BAR_H)+"px";c.style.height=(y-(barTop+BAR_H))+"px"}
+   lane.appendChild(c);
+  }
+ });
+}
+window.addEventListener("resize",()=>{clearTimeout(ptResizeTimer);ptResizeTimer=setTimeout(layoutPrecedent,120)});
+
 $("reloadBtn").onclick=()=>{loadAverages().finally(loadHouseEffects);};
 $("themeBtn").onclick=()=>{
  document.body.classList.toggle("dark");
