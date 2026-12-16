@@ -798,6 +798,7 @@ Coalition:"#044999",
 "Res Publica":"#ff7750",
 "Ind.":"#8a8d91"};
 const PREFERRED_ORDER=["VL","SDE","Greens","E200","Reform","PP","Free","Isamaa","Centre","EERK","EKRE","Koos"];
+const ALWAYS_LISTED=["E200"];
 const DISTRICTS=[10,13,8,16,6,5,6,7,7,8,8,7],RIIGIKOGU_SEATS=101,NATIONAL_THRESHOLD=5,MODIFIED_DHONDT_EXPONENT=.9;
 const EVENT_MARKERS=[];
 
@@ -841,7 +842,7 @@ const endLineLabelsPlugin = {
     while (lastIdx >= 0 && (pointValue(dataset.data[lastIdx]) === null || pointValue(dataset.data[lastIdx]) === undefined)) {
      lastIdx--;
     }
-    if (lastIdx >= 0) {
+    if (lastIdx >= 0 && !(opts && opts.hideEnded && lastIdx < dataset.data.length - 1)) {
      const point = meta.data[lastIdx];
      const val = pointValue(dataset.data[lastIdx]);
      if (point && !isNaN(point.x) && !isNaN(point.y)) {
@@ -1368,7 +1369,7 @@ function renderLineChart(){
     legend:{position:"bottom",labels:{usePointStyle:true,pointStyle:"line",boxWidth:26,padding:14,color:th.text,font:{family:'"VCR OSD Mono", monospace', size:12}}},
     tooltip:{enabled:false,external:retroTooltip},
     eventMarkers:{markers,lineColour:th.markerLine,textColour:th.markerText},
-    endLineLabels:{allowedParties:["Isamaa","Centre","SDE","EKRE","Reform","PP","E200"].map(partyLabel)}
+    endLineLabels:{hideEnded:true,allowedParties:["Isamaa","Centre","SDE","EKRE","Reform","PP","E200"].map(partyLabel)}
    },
    scales:{
     x:{
@@ -2443,7 +2444,8 @@ function buildPollTable(){
   if(vs.length>1)r.lead={party:vs[0][0],margin:vs[0][1]-vs[1][1]};
  });
  pollTable.rows=rows;
- pollTable.parties=latestPoll.slice().sort((a,b)=>b.support-a.support).map(p=>p.name).filter(n=>rows.some(r=>Number.isFinite(r.values[n])));
+ const live=latestPoll.slice().sort((a,b)=>b.support-a.support).map(p=>p.name);
+ pollTable.parties=live.concat(ALWAYS_LISTED.filter(n=>!live.includes(n))).filter(n=>rows.some(r=>Number.isFinite(r.values[n])));
  pollTable.page=0;
 }
 
@@ -2597,7 +2599,7 @@ function renderMonthlyChange(){
 }
 
 function renderCustomCoalitionTool(){
- const availableParties=PREFERRED_ORDER.filter(pKey=>latestPoll.some(p=>p.key===pKey));
+ const availableParties=PREFERRED_ORDER.filter(pKey=>latestPoll.some(p=>p.key===pKey)||(ALWAYS_LISTED.includes(pKey)&&latestRows.some(r=>Number.isFinite(r[pKey]))));
  
  const renderSelector=(containerId, targetSet)=>{
   const container=$(containerId);
